@@ -1,0 +1,254 @@
+/* 活動提醒樣式 */
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .schedule-grid { grid-template-columns: 1fr; }
+}
+
+.current-activity-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFFDF9 0%, #F4ECE1 100%);
+  border: 2px solid var(--color-amber);
+}
+
+body.theme-cozy-dark .current-activity-card {
+  background: linear-gradient(135deg, #282531 0%, #1D1B22 100%) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+body.theme-cozy-dark .activity-hero h3 {
+  color: #EDE8E1 !important;
+}
+
+body.theme-cozy-dark .live-clock {
+  color: #EDE8E1 !important;
+}
+
+body.theme-cozy-dark .task-description {
+  color: #A39B92 !important;
+}
+
+body.theme-cozy-dark .btn-preset-sm {
+  background-color: #2D2A35 !important;
+  border-color: #44404E !important;
+  color: #EDE8E1 !important;
+}
+
+body.theme-cozy-dark .btn-preset-sm:hover,
+body.theme-cozy-dark .btn-preset-sm.active {
+  background-color: var(--color-amber) !important;
+  color: #18181A !important;
+  border-color: var(--color-amber) !important;
+}
+
+.card-tag {
+  position: absolute;
+  top: 16px; left: 16px;
+  background-color: var(--color-amber);
+  color: #FFF;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+}
+
+.live-clock-box {
+  position: absolute;
+  top: 16px; right: 16px;
+  text-align: right;
+}
+
+.live-clock-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.live-clock {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-espresso);
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-hero {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.timer-mode-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.btn-preset-sm {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-preset-sm:hover, .btn-preset-sm.active {
+  background-color: var(--color-matcha);
+  color: #FFF;
+  border-color: var(--color-matcha);
+}
+
+.margin-top-sm {
+  margin-top: 12px;
+}
+
+.activity-hero h3 {
+  font-family: var(--font-family-title);
+  font-size: 2rem;
+  color: var(--color-espresso);
+  margin-bottom: 8px;
+}
+
+.task-description {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  max-width: 600px;
+  margin: 0 auto 20px auto;
+  line-height: 1.5;
+}
+
+.timer-big-display {
+  font-size: 4.5rem;
+  font-weight: 700;
+  color: var(--color-amber);
+  font-variant-numeric: tabular-nums;
+  margin: 10px 0 24px 0;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 10px rgba(217, 155, 104, 0.15);
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.quick-input-card {
+  background-color: var(--bg-card);
+}
+
+.input-with-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-min-preset {
+  display: flex;
+  gap: 8px;
+}
+
+.status-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.status-tag.active { background-color: rgba(118, 138, 115, 0.15); color: var(--color-matcha); }
+.status-tag.pending { background-color: var(--bg-secondary); color: var(--text-muted); }
+.status-tag.done { background-color: rgba(74, 62, 61, 0.1); color: var(--text-muted); text-decoration: line-through; }
+
+/* 全螢幕投影模式 (Fullscreen Projection Mode) */
+.fullscreen-esc-tip {
+  display: none;
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(74, 62, 61, 0.85);
+  color: #FFF;
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.fullscreen-esc-tip kbd {
+  background: var(--color-amber);
+  color: #FFF;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.current-activity-card:fullscreen,
+.current-activity-card.is-fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 40px !important;
+  background: linear-gradient(135deg, #FAF6F0 0%, #EFE6DB 100%) !important;
+  z-index: 99999 !important;
+  border-radius: 0 !important;
+}
+
+body.theme-cozy-dark .current-activity-card:fullscreen,
+body.theme-cozy-dark .current-activity-card.is-fullscreen {
+  background: linear-gradient(135deg, #18181A 0%, #26242B 100%) !important;
+  color: #EDE8E1 !important;
+}
+
+.current-activity-card:fullscreen .fullscreen-esc-tip,
+.current-activity-card.is-fullscreen .fullscreen-esc-tip {
+  display: block;
+}
+
+.current-activity-card:fullscreen .activity-hero h3,
+.current-activity-card.is-fullscreen .activity-hero h3 {
+  font-size: 3.8rem;
+  margin-bottom: 12px;
+}
+
+.current-activity-card:fullscreen .task-description,
+.current-activity-card.is-fullscreen .task-description {
+  font-size: 2.2rem;
+  max-width: 85%;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.current-activity-card:fullscreen .timer-big-display,
+.current-activity-card.is-fullscreen .timer-big-display {
+  font-size: 13vw;
+  margin: 10px 0 30px 0;
+}
+
+.current-activity-card:fullscreen .live-clock,
+.current-activity-card.is-fullscreen .live-clock {
+  font-size: 1.6rem;
+}
+
+.current-activity-card:fullscreen .card-tag,
+.current-activity-card.is-fullscreen .card-tag {
+  font-size: 1.1rem;
+  padding: 6px 18px;
+}
+
+
+/* 課表設定視窗：標記要刪除的節次、時間看不懂的提示 */
+.period-row-deleted { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-2); font-size: 0.88rem; }
+.period-time-hint { font-size: 0.8rem; color: var(--vermilion); }

@@ -1,0 +1,46 @@
+/* 名條管理樣式 */
+.roster-class-manager {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.student-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-primary);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+/* 匯入名冊前的確認內容 */
+.roster-import {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.roster-import p {
+  margin: 0;
+}
+
+.roster-import section {
+  padding: 10px 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.roster-import ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.roster-import .roster-import-warn {
+  margin-top: 6px;
+  color: var(--vermilion);
+  font-weight: bold;
+}

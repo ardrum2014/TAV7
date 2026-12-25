@@ -1,0 +1,213 @@
+/* ==========================================================================
+   學期行事曆 (Calendar Module Styles) - Google Calendar 風格月曆與週清單
+   ========================================================================== */
+
+.calendar-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.calendar-month-header-cell {
+  background: var(--bg-secondary);
+  color: var(--color-espresso);
+  font-weight: bold;
+  text-align: center;
+  padding: 10px 4px;
+  font-size: 0.88rem;
+}
+
+.calendar-month-cell {
+  background: var(--bg-card);
+  min-height: 110px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.15s ease;
+  position: relative;
+}
+
+.calendar-month-cell:hover {
+  background: rgba(118, 138, 115, 0.05);
+}
+
+.calendar-month-cell.other-month {
+  background: var(--bg-primary);
+  opacity: 0.5;
+}
+
+.calendar-month-cell.today {
+  background: rgba(42, 157, 143, 0.08);
+  border: 1.5px solid var(--color-matcha);
+}
+
+body.theme-cozy-dark .calendar-month-cell.today,
+body.theme-cozy-dark .calendar-day-cell.today-cell {
+  background: rgba(42, 157, 143, 0.22) !important;
+  border: 1.5px solid var(--color-matcha) !important;
+}
+
+body.theme-cozy-dark .calendar-month-header-cell {
+  background-color: #201F25;
+  color: #EDE8E1;
+}
+
+.calendar-month-cell.holiday {
+  background: rgba(231, 111, 81, 0.06);
+}
+
+body.theme-cozy-dark .calendar-month-cell.holiday {
+  background: rgba(231, 111, 81, 0.15) !important;
+}
+
+.calendar-cell-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.calendar-day-number {
+  font-weight: bold;
+  font-size: 0.95rem;
+  color: var(--color-espresso);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.calendar-month-cell.today .calendar-day-number {
+  background: var(--color-matcha);
+  color: #fff;
+}
+
+.calendar-event-chip {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.calendar-event-chip.holiday {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-left: 3px solid #ef4444;
+  font-weight: bold;
+}
+
+.calendar-event-chip.exam {
+  background: #fef3c7;
+  color: #92400e;
+  border-left: 3px solid #f59e0b;
+  font-weight: bold;
+}
+
+.calendar-event-chip.school {
+  background: #e0e7ff;
+  color: #3730a3;
+  border-left: 3px solid #6366f1;
+}
+
+.calendar-event-chip.milestone {
+  background: #d1fae5;
+  color: #065f46;
+  border-left: 3px solid #10b981;
+  font-weight: bold;
+}
+
+/* 1~21 週卡片式清單 */
+.calendar-week-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.calendar-week-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.calendar-week-card.current-week {
+  border-left: 6px solid var(--color-matcha);
+  background: rgba(118, 138, 115, 0.04);
+}
+
+/* 釘選倒數膠囊 Widget */
+.milestone-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.milestone-countdown-card {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--color-matcha);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 早自習與午休星空全螢幕動畫 */
+@keyframes starTwinkle {
+  0% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 0.9; transform: scale(1.1); }
+  100% { opacity: 0.3; transform: scale(0.9); }
+}
+
+.zen-starfield {
+  background-image: 
+    radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 90px 40px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 230px 180px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 290px 80px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 340px 220px, #ffffff, rgba(0,0,0,0));
+  background-repeat: repeat;
+  background-size: 380px 380px;
+  animation: starTwinkle 6s ease-in-out infinite;
+}
+
+/* 手機：七欄等寬後每格很窄，收起週次、縮小留白 */
+@media (max-width: 640px) {
+  .calendar-day-cell { padding: 4px 3px !important; overflow: hidden; }
+  .calendar-day-cell .calendar-week-badge { display: none; }
+  .calendar-day-cell .calendar-event-pill { padding: 2px 3px !important; font-size: 0.68rem !important; border-left-width: 2px !important; }
+}
+
+/* 日期看不懂的活動清單（月曆上方） */
+.bad-events {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--ochre);
+  border-radius: 8px;
+  background: var(--ochre-soft);
+  font-size: 0.9rem;
+}
+.bad-events-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.bad-events-row > span { flex: 1; min-width: 160px; }
+
+/* 站內詢問視窗 */
+.ask-modal { font-size: 0.95rem; line-height: 1.6; }
+.ask-modal p { margin: 0 0 8px; }
+.ask-modal ul { margin: 0 0 12px; padding-left: 22px; }
+.ask-modal label { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; cursor: pointer; }
