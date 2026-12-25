@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>☕️ 呢喃咖啡館 - 教師智慧小手帳</title>
+  <meta name="description" content="呢喃咖啡館 - 教師智慧小手帳 & 課堂助手網站">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 圖示套件 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- 樣式檔案 -->
+  <link rel="stylesheet" href="css/main.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/roster.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/schedule.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/wheel.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/timer.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/seating.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/groups.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/points.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/homework.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/progress.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/calendar.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/games.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/guide.css?v=7.9.2.20261225c">
+  <link rel="stylesheet" href="css/theme-paper.css?v=7.9.2.20261225c">
+
+  <!-- 本地端與第三方 JavaScript 庫 -->
+  <script src="js/xlsx.full.min.js?v=7.9.2.20261225c"></script>
+  <script src="js/html2canvas.min.js?v=7.9.2.20261225c"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="theme-cozy-light">
+
+  <div class="app-layout">
+    <!-- 側邊導覽列 -->
+    <aside class="sidebar" id="sidebar">
+      <!-- ☕ 品牌 Logo (點擊即回首頁/今日指揮中心) -->
+      <div class="logo interactive-home-logo" id="homeLogoBtn" onclick="App.switchTab('dashboard')" title="回首頁">
+        <h2><i class="fa-solid fa-mug-hot"></i> 呢喃咖啡館</h2>
+        <p class="logo-sub">智慧教師手帳 & 課堂助手</p>
+      </div>
+
+      <!-- 班級快速選擇區 -->
+      <div class="active-class-selector">
+        <label for="globalClassSelect"><i class="fa-solid fa-graduation-cap"></i> 當前班級：</label>
+        <select id="globalClassSelect" class="form-select">
+          <option value="">選擇班級...</option>
+        </select>
+      </div>
+
+      <!-- 導覽選單 (今日總覽 + 7大核心教學功能 + 網站說明) -->
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item" data-tab="dashboard">
+          <i class="fa-solid fa-house"></i> <span>今日總覽</span>
+        </button>
+        <button class="nav-item" data-tab="timetable">
+          <i class="fa-solid fa-calendar-days"></i> <span>課表與行事曆</span>
+        </button>
+        <button class="nav-item" data-tab="wheel">
+          <i class="fa-solid fa-gamepad"></i> <span>課程小遊戲</span>
+        </button>
+        <button class="nav-item" data-tab="seating">
+          <i class="fa-solid fa-border-all"></i> <span>座位表與分組</span>
+        </button>
+        <button class="nav-item" data-tab="schedule">
+          <i class="fa-solid fa-clock"></i> <span>課堂提醒與計時</span>
+        </button>
+        <button class="nav-item" data-tab="points">
+          <i class="fa-solid fa-star"></i> <span>加分與小組競賽</span>
+        </button>
+        <button class="nav-item" data-tab="progress">
+          <i class="fa-solid fa-book-bookmark"></i> <span>課程進度與作業</span>
+        </button>
+        <button class="nav-item" data-tab="roster">
+          <i class="fa-solid fa-address-book"></i> <span>班級管理</span>
+        </button>
+        <button class="nav-item" data-tab="guide">
+          <i class="fa-solid fa-book-open"></i> <span>網站說明</span>
+        </button>
+      </nav>
+
+      <!-- 側邊欄底部系統設定 -->
+      <div class="sidebar-footer">
+        <button id="systemSettingsBtn" class="btn btn-outline btn-block" onclick="App.showSystemSettingsModal()" title="開啟系統設定、資料備份還原與外觀偏好">
+          <i class="fa-solid fa-gear"></i> <span>系統設定與備份</span>
+        </button>
+        <input type="file" id="cloudRestoreInput" accept=".json" hidden>
+      </div>
+    </aside>
+
+    <!-- 主要內容區域 -->
+    <main class="main-content">
+      <!-- 頂部精緻狀態列 (實時時鐘、課表下一節課提醒、快捷護眼與音效) -->
+      <header class="app-top-bar" id="appTopBar">
+        <button id="sidebarToggle" class="mobile-toggle-btn" title="展開選單"><i class="fa-solid fa-bars"></i></button>
+        
+        <div class="topbar-left-group">
+          <!-- 📅 日期與實時時鐘 -->
+          <div class="topbar-clock-chip">
+            <i class="fa-solid fa-calendar-day" style="color: var(--color-terracotta);"></i>
+            <span id="sidebarDate">2026/08/12</span>
+            <span class="topbar-clock-divider"></span>
+            <i class="fa-solid fa-clock" style="color: var(--color-amber);"></i>
+            <span id="sidebarClock" class="clock-display">09:05:15</span>
+          </div>
+
+          <!-- 📢 下一節課即時動態提醒立體膠囊 (點擊可切換至個人週課表) -->
+          <div id="nextClassWidget" class="topbar-next-class-pill" title="點擊檢視與編輯教師個人週課表" onclick="App.switchTab('timetable')">
+            <div class="pill-badge"><i class="fa-solid fa-bell"></i> 課表提醒</div>
+            <div id="nextClassText" class="pill-text">載入中...</div>
+          </div>
+        </div>
+
+        <div class="topbar-right-group">
+          <!-- 投影模式：隱藏學生個資 -->
+          <button id="projectionModeBtn" class="btn btn-sm btn-outline topbar-action-btn" title="投影給學生看時，隱藏缺交、備忘、名冊等個資" aria-pressed="false" onclick="ProjectionMode.toggle()">
+            <i class="fa-solid fa-display"></i> <span class="btn-label">投影模式</span>
+          </button>
+          <!-- 🌙 護眼暖暗模式切換 -->
+          <button id="topThemeToggleBtn" class="btn btn-sm btn-outline topbar-action-btn" title="切換暖暗護眼/舒活淺色模式" onclick="App.toggleTheme()">
+            <i class="fa-solid fa-moon"></i> <span class="btn-label">暖暗模式</span>
+          </button>
+          <!-- 🔊 全域音效開關 -->
+          <button id="quickSoundBtn" class="btn btn-sm btn-outline topbar-action-btn icon-only" title="靜音/音效切換" onclick="AudioEngine.toggleMute()">
+            <i class="fa-solid fa-volume-high"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- ⏱️ 右下角懸浮動態計時膠囊 (僅在計時器真正倒數進行中時於右下角滑入) -->
+      <div id="floatingTimerPill" class="floating-timer-pill" onclick="App.switchTab('schedule')" title="點擊開啟全螢幕計時器">
+        <div class="floating-pill-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="floating-pill-info">
+          <span id="topActivityTitle" class="floating-pill-title">課堂活動倒數</span>
+          <span id="topCountdownDisplay" class="floating-pill-time">00:00</span>
+        </div>
+        <div class="floating-pill-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn-sm" title="開成浮在最上層的小視窗" data-mini-timer-btn onclick="MiniTimer.toggle()"><i class="fa-solid fa-up-right-from-square"></i></button>
+          <button class="icon-btn-sm" title="靜音切換" onclick="AudioEngine.toggleMute()"><i class="fa-solid fa-volume-high"></i></button>
+        </div>
+      </div>
+
+      <!-- 頁籤面板區域 -->
+      <div class="content-container">
+
+        <!-- 0. 今日班務與任務指揮中心 (呢喃咖啡館首頁) -->
+        <section id="dashboard" class="tab-panel active">
+        </section>
+
+        <!-- 1. 課堂活動提醒與計時器整合面版 -->
+        <section id="schedule" class="tab-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-chalkboard-user"></i> 課堂活動提醒與計時器</h2>
+            <div class="panel-actions">
+              <button id="downloadScheduleSampleBtn" class="btn btn-secondary"><i class="fa-solid fa-file-excel"></i> 下載活動範例檔</button>
+              <label for="scheduleExcelInput" class="btn btn-primary"><i class="fa-solid fa-file-import"></i> 匯入活動 Excel/CSV</label>
+              <input type="file" id="scheduleExcelInput" accept=".xlsx, .xls, .csv" hidden>
+            </div>
+          </div>
+
+          <div class="schedule-grid">
+            <!-- 當前活動與大字體計時卡片 -->
+            <div class="card current-activity-card" id="currentActivityCard">
+              <div class="card-tag" id="activityCardTag">目前進行中</div>
+              <div class="live-clock-box">
+                <button id="activityFullscreenBtn" class="icon-btn btn-sm" title="全螢幕投影模式 (按下 ESC 退出)"><i class="fa-solid fa-expand"></i></button>
+                <span class="live-clock-label">現在時間</span>
+                <span id="scheduleCurrentTime" class="live-clock">08:30:00</span>
+              </div>
+
+              <!-- 模式選擇切換鈕 -->
+              <div class="timer-mode-pills">
+                <button type="button" class="btn btn-chip active" id="modeFlowBtn"><i class="fa-solid fa-list-check"></i> 課堂流程模式</button>
+                <button type="button" class="btn btn-chip" id="modeFreeCountdownBtn"><i class="fa-solid fa-hourglass-half"></i> 自由倒數</button>
+                <button type="button" class="btn btn-chip" id="modeStopwatchBtn"><i class="fa-solid fa-stopwatch"></i> 正計時碼錶</button>
+                <button type="button" class="btn btn-chip" id="modeClockBtn"><i class="fa-solid fa-clock"></i> 現在時間</button>
+              </div>
+
+              <div class="activity-hero">
+                <h3 id="currentScheduleTopic">尚未啟動活動</h3>
+                <p id="currentScheduleTask" class="task-description">請點擊即刻啟動，或匯入活動流程 Excel 開始！</p>
+                
+                <!-- 快捷分鐘數按鈕 (1分, 3分, 5分, 10分, 15分) -->
+                <div class="timer-presets margin-top-sm" id="integratedPresets">
+                  <button type="button" class="btn btn-preset-sm" data-sec="60">1 分鐘</button>
+                  <button type="button" class="btn btn-preset-sm" data-sec="180">3 分鐘</button>
+                  <button type="button" class="btn btn-preset-sm" data-sec="300">5 分鐘</button>
+                  <button type="button" class="btn btn-preset-sm" data-sec="600">10 分鐘</button>
+                  <button type="button" class="btn btn-preset-sm" data-sec="900">15 分鐘</button>
+                </div>
+
+                <div class="timer-big-display" id="scheduleTimerDisplay">00:00</div>
+
+                <div class="timer-controls">
+                  <button id="scheduleStartPauseBtn" class="btn btn-accent btn-lg"><i class="fa-solid fa-play"></i> 開始/暫停 (Space)</button>
+                  <button id="scheduleNextBtn" class="btn btn-secondary btn-lg"><i class="fa-solid fa-forward-step"></i> 切換下一項</button>
+                  <button id="scheduleResetBtn" class="btn btn-outline"><i class="fa-solid fa-rotate-left"></i> 重置 (R)</button>
+                  <button type="button" class="btn btn-outline" data-mini-timer-btn onclick="MiniTimer.toggle()" title="開一個浮在最上層的小計時器，切到簡報時也看得到"><i class="fa-solid fa-up-right-from-square"></i> <span class="btn-label">小視窗</span></button>
+                </div>
+
+                <!-- 正計時碼錶分段計圈紀錄區 (由 JS 於碼錶模式時顯示) -->
+                <div id="stopwatchLapsContainer" style="display: none; max-width: 320px; width: 90%; margin: 15px auto; padding: 12px 16px; background: var(--paper-2); border: 1px dashed var(--border-color); border-radius: var(--radius-md); text-align: left; box-sizing: border-box;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border-color); padding-bottom: 6px; margin-bottom: 6px;">
+                    <span style="font-weight: bold; color: var(--color-espresso); font-size: 0.9rem;"><i class="fa-solid fa-flag"></i> 紀錄時間清單</span>
+                    <button type="button" class="btn btn-sm btn-chip" style="font-size: 0.75rem; padding: 2px 8px; background: var(--bg-card); border-color: var(--border-color);" onclick="ScheduleModule.clearLaps()"><i class="fa-solid fa-trash-can"></i> 歸零</button>
+                  </div>
+                  <div id="stopwatchLapsList" style="max-height: 100px; overflow-y: auto; padding-right: 4px;">
+                    <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 10px 0;">尚無紀錄時間。</div>
+                  </div>
+                </div>
+              </div>
+              <div class="fullscreen-esc-tip">提示：按下 <kbd>ESC</kbd> 可隨時退出全螢幕</div>
+            </div>
+
+            <!-- 即時輸入倒數設定卡 -->
+            <div class="card quick-input-card">
+              <h3><i class="fa-solid fa-bolt"></i> 即時輸入與即刻倒數</h3>
+              <form id="quickScheduleForm">
+                <div class="form-group">
+                  <label for="quickTopic">活動主題：</label>
+                  <input type="text" id="quickTopic" class="form-control" placeholder="例：分組討論 / 小測驗" required>
+                </div>
+                <div class="form-group">
+                  <label for="quickTask">任務內容：</label>
+                  <textarea id="quickTask" class="form-control" rows="2" placeholder="例：請完成課本第 25 頁第二題..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="quickMinutes">設定分鐘數：</label>
+                  <div class="input-with-buttons">
+                    <input type="number" id="quickMinutes" class="form-control" min="1" max="180" value="10" required>
+                    <div class="quick-min-preset">
+                      <button type="button" class="btn-chip" data-min="3">+3分</button>
+                      <button type="button" class="btn-chip" data-min="5">+5分</button>
+                      <button type="button" class="btn-chip" data-min="15">+15分</button>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-rocket"></i> 即刻開始倒數</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- 匯入的活動流程列表 -->
+          <div class="card schedule-list-card margin-top">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-list-check"></i> 本節課流程清單</h3>
+              <button id="clearScheduleBtn" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i> 清空流程</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table" id="scheduleTable">
+                <thead>
+                  <tr>
+                    <th>序號</th>
+                    <th>預計時間</th>
+                    <th>時長</th>
+                    <th>主題</th>
+                    <th>任務內容</th>
+                    <th>狀態</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleTableBody">
+                  <tr><td colspan="7" class="text-center text-muted">尚未匯入活動流程，請下載範例檔填寫後匯入。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 課程小遊戲與抽籤館 (整併專區：預設幸運輪盤) -->
+        <section id="wheel" class="tab-panel">
+          <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <h2><i class="fa-solid fa-gamepad"></i> 課程小遊戲與抽籤館</h2>
+              <div class="points-mode-switch" style="display: inline-flex; gap: 4px;">
+                <button type="button" class="btn btn-chip active" id="subTabWheelBtn" onclick="WheelModule.switchSubView('wheel')"><i class="fa-solid fa-dharmachakra"></i> 幸運輪盤</button>
+                <button type="button" class="btn btn-chip" id="subTabPokeBtn" onclick="WheelModule.switchSubView('poke')"><i class="fa-solid fa-gift"></i> 盲盒戳戳樂</button>
+                <button type="button" class="btn btn-chip" id="subTabPinballBtn" onclick="WheelModule.switchSubView('pinball')"><i class="fa-solid fa-gamepad"></i> 木質彈珠台</button>
+                <button type="button" class="btn btn-chip" id="subTabScratchBtn" onclick="WheelModule.switchSubView('scratch')"><i class="fa-solid fa-wand-magic-sparkles"></i> 幸運刮刮樂</button>
+              </div>
+            </div>
+            <div class="panel-actions" id="wheelMainActions">
+              <button id="wheelFullscreenBtn" class="btn btn-secondary"><i class="fa-solid fa-expand"></i> 全螢幕投影</button>
+              <button id="wheelImportRosterBtn" class="btn btn-primary"><i class="fa-solid fa-users"></i> 帶入班級名冊</button>
+            </div>
+          </div>
+
+          <!-- 子頁面 1：幸運輪盤抽籤 -->
+          <div id="wheelSubWheelContainer">
+            <div class="card" style="padding: 10px 16px; margin-bottom: 14px; background: var(--bg-secondary); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <span style="font-weight: bold; font-size: 0.9rem; color: var(--color-espresso);">
+                輪盤抽籤模式選擇：
+              </span>
+              <div class="wheel-mode-pills" style="display: inline-flex; gap: 6px;">
+                <button type="button" class="btn btn-chip active" id="wheelModeStudentBtn"><i class="fa-solid fa-user"></i> 抽學生</button>
+                <button type="button" class="btn btn-chip" id="wheelModeGroupBtn"><i class="fa-solid fa-people-group"></i> 抽分組</button>
+              </div>
+            </div>
+
+            <div class="wheel-grid">
+              <!-- 輪盤 Canvas 區域 -->
+              <div class="card wheel-canvas-card">
+                <div class="wheel-container">
+                  <div class="wheel-pointer"><i class="fa-solid fa-location-pin"></i></div>
+                  <canvas id="wheelCanvas" width="450" height="450" title="點擊輪盤即可開始抽籤"></canvas>
+                  
+                  <!-- 中獎客製化彈窗 -->
+                  <div class="winner-modal-overlay hidden" id="winnerOverlay">
+                    <div class="winner-content">
+                      <div class="winner-icon">🏆</div>
+                      <div class="winner-sub" id="winnerOverlaySub">恭 喜 抽 中</div>
+                      <div class="winner-name" id="winnerOverlayName">學生姓名</div>
+                      <div class="winner-details hidden" id="winnerOverlayDetails"></div>
+                      <div class="winner-hint"><i class="fa-solid fa-hand-pointer"></i> 點擊任意處關閉</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="wheel-actions">
+                  <button id="spinBtn" class="btn btn-accent btn-xl"><i class="fa-solid fa-compass"></i> 開始旋轉抽籤！</button>
+                </div>
+              </div>
+
+              <!-- 名單輸入與設定 -->
+              <div class="card wheel-settings-card">
+                <h3><i class="fa-solid fa-sliders"></i> 抽籤名單與設定</h3>
+                <div class="form-group">
+                  <label for="wheelCandidatesText">抽籤名單 (一列一人)：</label>
+                  <textarea id="wheelCandidatesText" class="form-control" rows="8" placeholder="輸入姓名或從名冊帶入...&#10;張小明&#10;李小華&#10;王大同"></textarea>
+                </div>
+                <div class="form-check">
+                  <input type="checkbox" id="removeAfterWinCheck" class="form-check-input" checked>
+                  <label for="removeAfterWinCheck" class="form-check-label">抽中後自動從輪盤移除該人員</label>
+                </div>
+                <div class="form-check" style="margin-top: 6px; display: flex; align-items: center; justify-content: space-between;">
+                  <div>
+                    <input type="checkbox" id="enableTaskCardCheck" class="form-check-input">
+                    <label for="enableTaskCardCheck" class="form-check-label">🃏 抽中時連動翻開隨機任務卡 (問答/加分)</label>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline" style="padding: 2px 8px; font-size: 0.8rem;" onclick="WheelModule.showEditTaskCardsModal()" title="編輯隨機任務卡題目清單">
+                    <i class="fa-solid fa-pen"></i> 編輯任務卡
+                  </button>
+                </div>
+                <div class="wheel-history margin-top">
+                  <h4><i class="fa-solid fa-trophy"></i> 抽中紀錄</h4>
+                  <ol id="wheelWinnerHistory" class="winner-list"></ol>
+                  <button id="resetWheelHistoryBtn" class="btn btn-sm btn-outline"><i class="fa-solid fa-arrow-rotate-left"></i> 重置歷史</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子頁面 2：夜市小遊戲館 (戳戳樂 / 復古木質彈珠台 / 刮刮樂) -->
+          <div id="wheelSubGamesContainer" class="hidden">
+            <!-- 由 GamesModule 動態渲染 -->
+          </div>
+        </section>
+
+        <!-- 4. 座位表與分組 (整併專區：預設座位表) -->
+        <section id="seating" class="tab-panel">
+          <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <h2><i class="fa-solid fa-border-all"></i> 座位表與分組管理</h2>
+              <div class="points-mode-switch" style="display: inline-flex; gap: 4px;">
+                <button type="button" class="btn btn-chip active" id="subTabSeatingBtn" onclick="SeatingModule.switchSubView('seating')"><i class="fa-solid fa-border-all"></i> 班級座位表編輯</button>
+                <button type="button" class="btn btn-chip" id="subTabGroupsBtn" onclick="SeatingModule.switchSubView('groups')"><i class="fa-solid fa-people-group"></i> 學生分組工具</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子頁面 1：班級座位表編輯 -->
+          <div id="seatingSubBoardContainer">
+            <div style="display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+              <button id="toggleSeatEditBtn" class="btn btn-accent"><i class="fa-solid fa-pen"></i> 編輯模式</button>
+              <button id="saveSeatEditBtn" class="btn btn-primary hidden"><i class="fa-solid fa-floppy-disk"></i> 儲存座位表</button>
+              <button id="undoSeatBtn" class="btn btn-outline hidden"><i class="fa-solid fa-rotate-left"></i> 復原上一步</button>
+              <button id="randomizeSeatingBtn" class="btn btn-outline"><i class="fa-solid fa-shuffle"></i> 隨機編排座位</button>
+              <details class="more-menu">
+                <summary class="btn btn-outline"><i class="fa-solid fa-ellipsis"></i> 更多</summary>
+                <div class="more-menu-list">
+                  <button id="seatingImportClassBtn" class="more-menu-item"><i class="fa-solid fa-arrow-rotate-left"></i> 依座號重新排</button>
+                  <button id="seatingRulesBtn" class="more-menu-item" title="設定座位編排條件（例如：禁止相鄰、小老師相鄰、視力/身高前後排指定）"><i class="fa-solid fa-sliders"></i> 條件設定</button>
+                  <button id="printSeatingBtn" class="more-menu-item" title="僅列印/轉存PDF中間座位表"><i class="fa-solid fa-print"></i> 列印/轉PDF</button>
+                  <button id="printA4SeatingBtn" class="more-menu-item" title="排成 A4 海報，方便列印張貼" onclick="SeatingModule.printA4Poster()"><i class="fa-solid fa-print"></i> 列印 A4 海報</button>
+                  <button id="exportSeatingPngBtn" class="more-menu-item" title="匯出座位表為 PNG 圖片"><i class="fa-solid fa-file-image"></i> 下載圖片 PNG</button>
+                </div>
+              </details>
+            </div>
+
+            <div id="seatModeBanner" class="alert-banner locked-banner margin-bottom" style="padding: 10px 16px; border-radius: 8px; font-weight: bold; display: flex; align-items: center; justify-content: space-between; background-color: var(--color-latte); border: 2px solid var(--color-amber); font-size: 0.95rem;">
+              <span><i class="fa-solid fa-lock" id="seatModeIcon"></i> <span id="seatModeText">已鎖定，避免誤觸。要調整座位請按「編輯模式」。</span></span>
+            </div>
+
+            <div class="card seating-control-card">
+              <div class="form-inline">
+                <label>網格大小：</label>
+                <input type="number" id="seatRows" class="form-control inline-input" min="2" max="10" value="5"> 行 ×
+                <input type="number" id="seatCols" class="form-control inline-input" min="2" max="10" value="6"> 列
+                <button id="applySeatGridBtn" class="btn btn-sm btn-primary">更新網格</button>
+              </div>
+              <div class="form-inline">
+                <label>講台位置：</label>
+                <select id="podiumPosition" class="form-select inline-select">
+                  <option value="top">上方 (前方)</option>
+                  <option value="bottom">下方 (後方)</option>
+                </select>
+              </div>
+              <div class="form-inline" style="border-left: 2px solid var(--border-color); padding-left: 15px; margin-left: 10px;">
+                <label>換排平移：</label>
+                <button id="seatingShiftLeftBtn" class="btn btn-sm btn-outline" title="整排向左循環換排"><i class="fa-solid fa-arrow-left"></i> 整排左移</button>
+                <button id="seatingShiftRightBtn" class="btn btn-sm btn-outline" style="margin-left: 6px;" title="整排向右循環換排"><i class="fa-solid fa-arrow-right"></i> 整排右移</button>
+              </div>
+            </div>
+
+            <div class="card seating-board-card" id="seatingBoardCard">
+              <div class="seating-print-header" id="seatingPrintHeader" style="display: none; width: 100%; text-align: center; margin-bottom: 15px;">
+                <h2 style="font-family: var(--font-family-title); font-size: 1.8rem; color: #000; margin-bottom: 4px;" id="seatingPrintTitle">班級座位表</h2>
+                <div style="font-size: 0.9rem; color: #555;" id="seatingPrintDate"></div>
+              </div>
+              <div class="podium-banner" id="podiumBannerTop"><i class="fa-solid fa-chalkboard"></i> 講 台 (Podium)</div>
+              <div class="seating-grid" id="seatingGrid"></div>
+              <div class="podium-banner hidden" id="podiumBannerBottom"><i class="fa-solid fa-chalkboard"></i> 講 台 (Podium)</div>
+            </div>
+          </div>
+
+          <!-- 子頁面 2：學生分組工具 -->
+          <div id="seatingSubGroupsContainer" class="hidden">
+            <div style="display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+              <button id="toggleGroupEditBtn" class="btn btn-accent"><i class="fa-solid fa-pen"></i> 編輯模式</button>
+              <button id="saveGroupEditBtn" class="btn btn-primary hidden"><i class="fa-solid fa-floppy-disk"></i> 儲存分組設定</button>
+              <button id="undoGroupBtn" class="btn btn-outline hidden"><i class="fa-solid fa-rotate-left"></i> 復原上一步</button>
+              <button id="groupsSyncToPointsBtn" class="btn btn-accent"><i class="fa-solid fa-share-nodes"></i> 同步至分組加分榜</button>
+              <details class="more-menu">
+                <summary class="btn btn-outline"><i class="fa-solid fa-ellipsis"></i> 更多</summary>
+                <div class="more-menu-list">
+                  <button id="resetLeadersBtn" class="more-menu-item" title="將各組排第一位的學生設定為組長"><i class="fa-solid fa-crown"></i> 確認第一位為組長</button>
+                  <button id="exportGroupsExcelBtn" class="more-menu-item" title="匯出學生名條與分組資訊為 Excel 評分表"><i class="fa-solid fa-file-excel"></i> 匯出分組 Excel</button>
+                  <button id="printA4GroupsBtn" class="more-menu-item" title="排成 A4 海報，方便列印張貼" onclick="GroupsModule.printA4Poster()"><i class="fa-solid fa-print"></i> 列印 A4 海報</button>
+                  <button id="addGroupManualBtn" class="more-menu-item"><i class="fa-solid fa-folder-plus"></i> 手動新增小組</button>
+                </div>
+              </details>
+            </div>
+
+            <div class="card groups-config-card">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label>分組模式：</label>
+                  <select id="groupModeSelect" class="form-select">
+                    <option value="numGroups">依「總組數」分組</option>
+                    <option value="perGroup">依「每組人數」分組</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label id="groupCountLabel">目標總組數：</label>
+                  <input type="number" id="groupTargetNum" class="form-control" min="2" max="20" value="6">
+                </div>
+                <div class="form-group align-self-end">
+                  <button id="generateGroupsBtn" class="btn btn-primary btn-block"><i class="fa-solid fa-wand-magic-sparkles"></i> 開始自動分組</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="groups-container" id="groupsDisplayArea">
+              <div class="text-center text-muted padding-20">請先點擊「開始自動分組」來為學生進行排組。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 課表與行事曆 (整併專區：預設個人週課表) -->
+        <section id="timetable" class="tab-panel">
+          <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <h2><i class="fa-solid fa-calendar-days"></i> 課表與行事曆</h2>
+              <div class="points-mode-switch" style="display: inline-flex; gap: 4px;">
+                <button type="button" class="btn btn-chip active" id="subTabTimetableBtn" onclick="TimetableModule.switchSubView('timetable')"><i class="fa-solid fa-calendar-days"></i> 個人週課表</button>
+                <button type="button" class="btn btn-chip" id="subTabCalendarBtn" onclick="TimetableModule.switchSubView('calendar')"><i class="fa-solid fa-calendar-alt"></i> 學期行事曆</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子頁面 1：教師個人週課表 -->
+          <div id="timetableSubGridContainer">
+            <div style="display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+              <button id="toggleTimetableEditBtn" class="btn btn-primary" onclick="TimetableModule.toggleEdit()"><i class="fa-solid fa-pen-to-square"></i> 編輯學期課表</button>
+              <input type="file" id="timetableExcelInput" accept=".xlsx, .xls, .csv" hidden>
+              <button id="printExportTimetableBtn" class="btn btn-outline" onclick="TimetableModule.openPrintExportModal()"><i class="fa-solid fa-print"></i> 匯出與列印課表</button>
+              <details class="more-menu">
+                <summary class="btn btn-outline"><i class="fa-solid fa-ellipsis"></i> 更多</summary>
+                <div class="more-menu-list">
+                  <button id="downloadTimetableSampleBtn" class="more-menu-item" title="下載週課表匯入 Excel 範本檔" onclick="TimetableModule.downloadSample()"><i class="fa-solid fa-download"></i> 下載課表範本</button>
+                  <label for="timetableExcelInput" class="more-menu-item" style="margin: 0; cursor: pointer;" title="批次匯入教師個人週課表"><i class="fa-solid fa-file-import"></i> 匯入課表 Excel</label>
+                  <button id="timetableSettingsBtn" class="more-menu-item" onclick="TimetableModule.openSettingsModal()"><i class="fa-solid fa-sliders"></i> 課表與常用設定</button>
+                  <button id="clearTimetableBtn" class="more-menu-item is-danger" title="清空全部課表資料" onclick="TimetableModule.clearAllTimetable()"><i class="fa-solid fa-trash"></i> 清空課表</button>
+                </div>
+              </details>
+            </div>
+
+            <div id="timetableGridContainer" class="card" style="background: var(--bg-card); padding: 18px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+              <!-- 動態生成課表表格 -->
+            </div>
+          </div>
+
+          <!-- 子頁面 2：學期行事曆 -->
+          <div id="timetableSubCalendarContainer" class="hidden">
+            <div id="calendar">
+              <!-- 由 CalendarModule 動態渲染 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 課堂加分與小組競賽榜 -->
+        <section id="points" class="tab-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-star"></i> 課堂加分與小組競賽榜</h2>
+            <div class="points-mode-switch">
+              <button class="btn btn-chip active" id="viewIndividualPointsBtn">個人加分榜</button>
+              <button class="btn btn-chip" id="viewTeamPointsBtn">分組競賽榜</button>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary" onclick="PointsModule.showPeriodicArchivingModal()"><i class="fa-solid fa-trophy"></i> 階段結算與存檔</button>
+              <button id="copyPointsTextBtn" class="btn btn-outline"><i class="fa-solid fa-copy"></i> 複製排行榜文字</button>
+              <details class="more-menu">
+                <summary class="btn btn-outline"><i class="fa-solid fa-ellipsis"></i> 更多</summary>
+                <div class="more-menu-list">
+                  <button class="more-menu-item" onclick="PointsModule.showHistoryArchivesModal()"><i class="fa-solid fa-clock-rotate-left"></i> 歷史評量庫</button>
+                  <button id="exportPointsExcelBtn" class="more-menu-item"><i class="fa-solid fa-file-excel"></i> 匯出加分 Excel</button>
+                  <button id="saveToCloudBtn" class="more-menu-item"><i class="fa-solid fa-cloud-arrow-up"></i> 傳送至 Google 雲端</button>
+                  <button id="resetPointsBtn" class="more-menu-item is-danger"><i class="fa-solid fa-arrow-rotate-left"></i> 這班點數歸零</button>
+                  <button id="resetAllPointsBtn" class="more-menu-item is-danger"><i class="fa-solid fa-arrow-rotate-left"></i> 所有班級點數歸零</button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- 個人加分視圖 -->
+          <div id="individualPointsPanel" class="points-panel">
+            <div class="points-student-grid" id="studentPointsGrid">
+              <div class="text-center text-muted">請先在名條管理中建立學生名冊。</div>
+            </div>
+          </div>
+
+          <!-- 分組競賽視圖 -->
+          <div id="teamPointsPanel" class="points-panel hidden">
+            <div class="team-leaderboard-grid" id="teamPointsGrid">
+              <div class="text-center text-muted">尚未建立分組，請至「隨機分組」點擊「同步至分組加分榜」。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. 課程與作業追蹤整合頁面 -->
+        <section id="progress" class="tab-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-book-bookmark"></i> 課程進度與作業</h2>
+            <div class="panel-actions">
+              <button id="showConsolidatedMissingBtn" class="btn btn-accent" onclick="ProgressModule.showConsolidatedMissingModal()"><i class="fa-solid fa-copy"></i> 產生全科催繳單</button>
+              <button id="addProgressSubjectBtn" class="btn btn-outline" onclick="ProgressModule.addSubject()"><i class="fa-solid fa-plus"></i> 新增科目/單元</button>
+              <input type="file" id="progressExcelInput" accept=".xlsx, .xls, .csv" hidden>
+              <details class="more-menu">
+                <summary class="btn btn-outline"><i class="fa-solid fa-ellipsis"></i> 更多</summary>
+                <div class="more-menu-list">
+                  <button class="more-menu-item" onclick="ProgressModule.showPacingRadarModal()"><i class="fa-solid fa-scale-balanced"></i> 各班進度雷達</button>
+                  <button id="showProgressDashboardBtn" class="more-menu-item" onclick="ProgressModule.showDashboardModal()"><i class="fa-solid fa-chart-pie"></i> 繳交狀況分析儀表板</button>
+                  <button id="downloadProgressSampleBtn" class="more-menu-item" title="下載進度與作業匯入 Excel 範例檔" onclick="ProgressModule.downloadSample()"><i class="fa-solid fa-download"></i> 下載匯入範例</button>
+                  <label for="progressExcelInput" class="more-menu-item" style="margin: 0; cursor: pointer;" title="批次匯入科目、章節與作業"><i class="fa-solid fa-file-import"></i> 匯入進度與作業 Excel</label>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="progress-grid" id="progressGridArea">
+            <!-- 動態生成科目、章節、作業與學生繳交矩陣 -->
+          </div>
+        </section>
+
+        <!-- 7. 班級管理 (整合學生名條與學校名冊雲端) -->
+        <section id="roster" class="tab-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-address-book"></i> 班級管理</h2>
+            <div class="panel-actions">
+              <button class="btn btn-chip" style="background-color: var(--color-amber); color: #FFF; font-weight: bold;" onclick="RosterModule.showCloudRosterModal()"><i class="fa-solid fa-school"></i> 學校名冊雲端</button>
+              <button id="downloadMultiRosterSampleBtn" class="btn btn-secondary" title="支援公假系統欄位與多班級同時匯入"><i class="fa-solid fa-file-excel"></i> 下載多班級/公假系統 Excel 範例</button>
+              <button id="downloadRosterSampleBtn" class="btn btn-outline" title="單一班級名條範例"><i class="fa-solid fa-file-excel"></i> 單班範例</button>
+              <label for="rosterExcelInput" class="btn btn-primary"><i class="fa-solid fa-file-import"></i> 匯入名條 Excel/CSV</label>
+              <input type="file" id="rosterExcelInput" accept=".xlsx, .xls, .csv" hidden>
+            </div>
+          </div>
+
+          <div class="card roster-class-manager">
+            <div class="form-inline" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <label for="rosterClassSelect"><strong><i class="fa-solid fa-list-check"></i> 選擇目前管理班級：</strong></label>
+              <select id="rosterClassSelect" class="form-control inline-select" style="min-width: 150px; font-weight: bold; color: var(--color-espresso); border: 2px solid var(--color-amber);"></select>
+
+              <span style="color: var(--border-color); margin: 0 4px;">|</span>
+
+              <label for="rosterClassNameInput">新增班級：</label>
+              <input type="text" id="rosterClassNameInput" class="form-control inline-input" placeholder="例如：402班" style="width: 140px;">
+              <button id="createNewClassBtn" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> 新增</button>
+              <button id="deleteCurrentClassBtn" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash"></i> 刪除當前班級</button>
+            </div>
+          </div>
+
+          <div class="card roster-table-card margin-top">
+            <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <h3><i class="fa-solid fa-users-line"></i> 學生名單列表</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button id="toggleRosterEditBtn" class="btn btn-sm btn-secondary" onclick="RosterModule.toggleEdit()"><i class="fa-solid fa-pen-to-square"></i> 編輯學生資料與排序</button>
+                <button id="cancelRosterEditBtn" class="btn btn-sm btn-outline hidden" onclick="RosterModule.cancelEdit()">取消編輯</button>
+                <button id="renumberRosterBtn" class="btn btn-sm btn-outline hidden" onclick="RosterModule.renumber()">依目前順序重編座號</button>
+                <button id="exportRosterBtn" class="btn btn-sm btn-accent" onclick="RosterModule.exportExcel()"><i class="fa-solid fa-file-export"></i> 匯出學生名條 (Excel)</button>
+                <button id="addStudentManualBtn" class="btn btn-sm btn-primary"><i class="fa-solid fa-user-plus"></i> 手動新增學生</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table" id="rosterTable">
+                <thead>
+                  <tr>
+                    <th style="width: 10%;">座號</th>
+                    <th style="width: 20%;">姓名</th>
+                    <th style="width: 20%;">學號</th>
+                    <th style="width: 20%;">幹部</th>
+                    <th style="width: 20%;">備註</th>
+                    <th style="width: 10%;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="rosterTableBody">
+                  <tr><td colspan="6" class="text-center text-muted">尚未建立學生名單，請點擊匯入或手動新增。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. 網站說明與全站導覽 -->
+        <section id="guide" class="tab-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-book-open"></i> 網站說明</h2>
+          </div>
+
+          <div class="guide-welcome-card card margin-bottom">
+            <div class="guide-welcome-content">
+              <h3>歡迎使用「呢喃咖啡館」智慧教師小手帳</h3>
+              <p>本系統專為教師課堂管理與互動教學設計，支援完全離線使用、資料本機自動儲存與全站備份還原。</p>
+            </div>
+          </div>
+
+          <div class="guide-grid">
+            <!-- 🌟 全域頂部狀態列 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon" style="background: var(--vermilion-soft); color: var(--color-amber);"><i class="fa-solid fa-compass"></i></div>
+                  <h4>全域頂部即時狀態列</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>回到首頁</b>：點左側選單的「今日總覽」，或左上角「呢喃咖啡館」。</li>
+                  <li><b>新手上路</b>：第一次使用時，首頁上方會列出 4 個設定步驟（名冊、課表、座位、保存資料），每完成一步會提示下一步；全部完成或按「不用再顯示」就會收起來。</li>
+                  <li><b>即時時鐘</b>：常駐顯示西元日期、星期與實時時間。</li>
+                  <li><b>課表動態提醒</b>：自動顯示下一節課的時間、班級與科目，點擊可直接切換至週課表。</li>
+                  <li><b>外觀模式切換</b>：支援淺色與深色護眼模式切換。</li>
+                  <li><b>全域計時膠囊</b>：課堂計時器啟動時即時顯示剩餘時間，點擊可快速切換至全螢幕投影。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 1. 首頁 (今日班務指揮中心) -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                  <h4>1. 首頁</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>今日課程狀態</b>：顯示學期週次、今日課表進度與當前節次。</li>
+                  <li><b>情境全螢幕看板</b>：提供「早自習晨光看板」與「午休星空舒眠模式」大時鐘與環境音。</li>
+                  <li><b>器材與交代備忘錄</b>：登記與勾選當日課堂所需器材與待辦事項。</li>
+                  <li><b>早自習點名</b>：按「點名」，在名單上點一下沒來的同學（缺席、遲到、請假、公假），再複製回報文字貼到 LINE 群組。</li>
+                  <li><b>缺交概況</b>：統計各班欠繳作業人次與缺交 3 件以上的人數。</li>
+                  <li><b>備份提醒</b>：沒有使用雲端同步時，超過兩週沒備份會在首頁提醒您下載備份檔。</li>
+                  <li><b>重大日程倒數</b>：顯示最近段考與學校活動倒數天數，並計算考前可授課堂數。</li>
+                  <li><b>教學工具快捷鍵</b>：快速直達小遊戲、各班進度雷達、加分榜與週課表。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 2. 課表與學期行事曆 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon" style="background: var(--indigo-soft); color: var(--indigo);"><i class="fa-solid fa-calendar-days"></i></div>
+                  <h4>2. 課表與學期行事曆</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>教師個人週課表</b>：顯示每週課表與日期，支援週次切換、連假停課標示、請假派代/調課登記、同一週兩節課對調（只換那兩節）、課堂器材備忘錄登記、以及 A4 橫向滿版課表列印與圖片匯出。</li>
+                  <li><b>填課表</b>：按「編輯學期課表」後點格子，上方可以直接點選已匯入的班級，科目和教室會沿用同班的設定；連堂或每週固定的節次可在「也套用到其他節」一次勾選。</li>
+                  <li><b>學期行事曆</b>：提供月曆視圖與 1~21 週行事清單，自訂校名、學校行事曆與段考日程，支援釘選至首頁倒數，以及 Excel / JSON 行事曆資料匯入匯出。</li>
+                  <li><b>連續與定期活動</b>：連續多天的活動填開始和結束日期；定期活動在「重複」選每週、每兩週、每月或每年，可設定重複到哪一天、遇到放假日自動跳過，也可以只刪其中一次。</li>
+                  <li><b>匯出到 Google 行事曆</b>：在「匯出與列印課表」或學期行事曆上方，把課表和活動下載成行事曆檔，再匯入 Google 行事曆。放假日不會有課，課表到學期結束為止。之後有修改要重新匯出。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 3. 課程小遊戲 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon" style="background: var(--vermilion-soft); color: var(--vermilion);"><i class="fa-solid fa-gamepad"></i></div>
+                  <h4>3. 課程小遊戲</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>幸運輪盤抽籤</b>：支援單人抽籤與分組抽籤，可連動隨機任務挑戰。</li>
+                  <li><b>盲盒戳戳樂</b>：提供 24 格 / 36 格戳戳樂，支援滑鼠點擊或空白鍵/簡報筆遠端開獎。</li>
+                  <li><b>復古木質彈珠台</b>：支援拉桿蓄力彈射與 6 軌道獎勵分配。</li>
+                  <li><b>幸運刮刮樂</b>：支援手動刮除或按鍵快速揭曉。</li>
+                  <li><b>自訂獎懲卡池</b>：自由編輯各遊戲的抽獎獎項與挑戰任務清單。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 4. 座位表與學生分組 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon"><i class="fa-solid fa-border-all"></i></div>
+                  <h4>4. 座位表與學生分組</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>班級座位表</b>：支援自訂教室行列網格大小與講台方向、拖曳交換座位、整排平移、條件限制自動排座、檢視模式與編輯模式切換、以及 A4 座位表列印與圖片匯出。</li>
+                  <li><b>學生分組工具</b>：支援依組數或依人數隨機分組、手動拖曳微調、指派組長、同步至小組加分榜、以及分組名單 A4 列印。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 5. 課堂提醒與計時器 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon"><i class="fa-solid fa-clock"></i></div>
+                  <h4>5. 課堂提醒與計時器</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>多元計時模式</b>：提供課堂活動流程模式、自由倒數計時、正計時碼表（支援分段計圈）與實時大時鐘。</li>
+                  <li><b>快捷預設與全螢幕</b>：提供常用時間快捷鍵（1分/3分/5分/10分/15分），支援空白鍵暫停與全螢幕投影。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 6. 課堂加分與小組競賽 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon"><i class="fa-solid fa-star"></i></div>
+                  <h4>6. 課堂加分與小組競賽</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>個人與分組得分榜</b>：支援即時加扣分、得分即時排行榜與名次獎牌。</li>
+                  <li><b>段考週期成績封存</b>：段考結算歸零前自動下載 Excel 成績備份檔，並保存歷史成績快照。</li>
+                  <li><b>歷史評量庫</b>：隨時查閱過往歷次段考的評量紀錄與重新匯出。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 7. 課程進度與作業追蹤 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon"><i class="fa-solid fa-book-bookmark"></i></div>
+                  <h4>7. 課程進度與作業追蹤</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>課程單元管理</b>：自訂科目、章節與教學進度。</li>
+                  <li><b>作業繳交檢核</b>：登記各次作業繳交狀態（已繳、缺交、訂正中），支援座號快速點選。</li>
+                  <li><b>各班進度平衡雷達</b>：精算各班在各次段考前的實際授課堂數，比對放假停課落差。</li>
+                  <li><b>催繳清單匯總</b>：自動產生跨科目欠交名單，便於匯出與通知。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 8. 班級管理與系統設定 -->
+            <div class="card guide-card" onclick="this.classList.toggle('expanded')">
+              <div class="guide-card-header">
+                <div class="guide-card-title-group">
+                  <div class="guide-icon"><i class="fa-solid fa-address-book"></i></div>
+                  <h4>8. 班級管理與系統設定</h4>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="guide-hint" style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(點擊展開)</span>
+                  <span class="guide-toggle-icon" style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="guide-details">
+                <div style="font-weight: bold; color: var(--color-espresso); margin-bottom: 8px;">功能清單：</div>
+                <ul>
+                  <li><b>學生名冊管理</b>：建立多班級名冊，編輯姓名、學號、幹部與備註，支援拖曳排序與座號重編。</li>
+                  <li><b>名冊匯入與匯出</b>：相容 Excel / CSV 檔案格式（含公假系統名冊格式），支援匯出班級名條。</li>
+                  <li><b>系統設定與資料備份</b>：支援全站資料一鍵匯出備份檔 (`.json`) 與匯入還原，提供資料重設選項。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 常見問題 -->
+          <div class="card guide-faq-card margin-top">
+            <h3><i class="fa-solid fa-circle-question"></i> 常見問題解答 (FAQ)</h3>
+            <div class="faq-list">
+              <div class="faq-item">
+                <div class="faq-q">Q1: 重新整理或關閉瀏覽器後，我設定的資料會遺失嗎？</div>
+                <div class="faq-a">答：不會。所有學生名單、座位表、分組、加分與活動流程均保存在瀏覽器的本機儲存區 (LocalStorage)，重新開啟瀏覽器皆會自動載入。</div>
+              </div>
+              <div class="faq-item">
+                <div class="faq-q">Q2: 如果我要更換電腦，該如何移轉這裡的所有資料？</div>
+                <div class="faq-a">答：請在舊電腦點擊側邊欄底部的「系統設定與備份」並選擇「備份全站」，將產生的 `.json` 備份檔傳至新電腦，在新電腦點擊「匯入還原」並選取該備份檔，即可全數還原。</div>
+              </div>
+              <div class="faq-item">
+                <div class="faq-q">Q3: 如何快捷退出全螢幕投影？</div>
+                <div class="faq-a">答：在任何全螢幕投影畫面中（如課堂提醒、計時器、輪盤、星空模式），按下鍵盤上的 <kbd>ESC</kbd> 鍵即可隨時切換回主畫面。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 頁尾致謝與版權宣告 -->
+      <footer class="app-site-footer">
+        <p>© 製作人：<strong>Claude</strong> &nbsp;|&nbsp; 靈感與設計：<strong>呢喃中</strong></p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 全局 Modal 彈出視窗框架 -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <h3 id="modalTitle">標題</h3>
+        <button class="modal-close" id="modalCloseBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- 動態內容 -->
+      </div>
+      <div class="modal-footer" id="modalFooter">
+        <button class="btn btn-secondary" id="modalCancelBtn">取消</button>
+        <button class="btn btn-primary" id="modalConfirmBtn">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript 主控邏輯模組 -->
+  <script src="js/storage.js?v=7.9.2.20261225c"></script>
+  <script src="js/cloud-config.js?v=7.9.2.20261225c"></script>
+  <script src="js/cloud-sync.js?v=7.9.2.20261225c"></script>
+  <script src="js/audio.js?v=7.9.2.20261225c"></script>
+  <script src="js/calendar.js?v=7.9.2.20261225c"></script>
+  <script src="js/gcal-export.js?v=7.9.2.20261225c"></script>
+  <script src="js/roster.js?v=7.9.2.20261225c"></script>
+  <script src="js/schedule.js?v=7.9.2.20261225c"></script>
+  <script src="js/mini-timer.js?v=7.9.2.20261225c"></script>
+  <script src="js/timetable.js?v=7.9.2.20261225c"></script>
+  <script src="js/wheel.js?v=7.9.2.20261225c"></script>
+  <script src="js/seating.js?v=7.9.2.20261225c"></script>
+  <script src="js/groups.js?v=7.9.2.20261225c"></script>
+  <script src="js/points.js?v=7.9.2.20261225c"></script>
+  <script src="js/homework.js?v=7.9.2.20261225c"></script>
+  <script src="js/progress.js?v=7.9.2.20261225c"></script>
+  <script src="js/games.js?v=7.9.2.20261225c"></script>
+  <script src="js/dashboard.js?v=7.9.2.20261225c"></script>
+  <script src="js/onboarding.js?v=7.9.2.20261225c"></script>
+  <script src="js/app.js?v=7.9.2.20261225c"></script>
+</body>
+</html>
